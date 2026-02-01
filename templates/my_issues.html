@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-icon"><i class="fas fa-folder-open"></i></div>
+    <h2>My Reported Issues</h2>
+    <p>Track the status of issues you've reported</p>
+</div>
+
+<div class="issues-container">
+
+{% for issue in issues %}
+    <div class="issue-card">
+        <h3>{{ issue.title }}</h3>
+        <p>{{ issue.description }}</p>
+        <p><strong>Category:</strong> {{ issue.category.name}}</p>
+        <p><strong>Status:</strong> 
+            <span class="status 
+                {% if issue.status == 'Pending' %}status-pending
+                {% elif issue.status == 'In Progress' %}status-in-progress
+                {% elif issue.status == 'Resolved' %}status-resolved
+                {% endif %}">
+                {{ issue.status }}
+            </span>
+        </p>
+        <p><strong>Location:</strong> {{ issue.location }}</p>
+         {% if issue.latitude and issue.longitude %}
+        <p>
+        <a target="_blank"
+            href="https://www.google.com/maps?q={{ issue.latitude }},{{ issue.longitude }}">
+            📍 View Location on Map
+        </a>
+        </p>
+        {% endif %}
+        <p><small>Reported on: {{ issue.created_at|date:"d M Y, H:i" }}</small></p>
+
+        {% if issue.image %}
+            <img src="{{ issue.image.url }}" onclick="openImage(this)" style="cursor: zoom-in; max-width:300px;">
+        {% endif %}
+        <!-- ✅ RESOLUTION IMAGE FROM AUTHORITY -->
+    {% if issue.resolution_image %}
+        <p><strong>Resolution Proof:</strong></p>
+        <img src="{{ issue.resolution_image.url }}" onclick="openImage(this)" style="cursor: zoom-in; max-width:300px;">
+    {% endif %}
+
+    <!-- ✅ APPROVE BUTTON (ONLY WHEN ALLOWED) -->
+    {% if issue.status == "Resolved" and issue.resolution_image and not issue.user_approved %}
+        <form method="POST" action="{% url 'approve_issue' issue.id %}">
+            {% csrf_token %}
+            <button class="approve-btn">
+                Approve Resolution
+            </button>
+        </form>
+    {% endif %}
+
+    <!-- ✅ AFTER USER APPROVES -->
+    {% if issue.user_approved %}
+        <p style="color: green; font-weight: bold;">
+            ✔ You approved this resolution
+        </p>
+    {% endif %}
+    </div>
+{% empty %}
+    <div class="empty-state">
+        <p>📝 You haven't reported any issues yet.</p>
+        <a href="{% url 'issue_create' %}" class="action-btn action-primary" style="margin-top: 20px; display: inline-flex;">Report Your First Issue</a>
+    </div>
+{% endfor %}
+</div>
+
+{% endblock %}

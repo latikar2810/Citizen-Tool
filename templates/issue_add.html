@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-center">
+    <div class="report-issue-card">
+        <div class="report-issue-header">
+            <div class="report-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h2>Report an Issue</h2>
+            <p class="form-intro">Help improve your community by reporting civic issues like waste, road damage, water problems, and more</p>
+        </div>
+
+        <div class="report-issue-body">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="report-form-fields">
+                    {% for field in form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">
+                            {% if field.name == 'title' %}<i class="fas fa-heading"></i>{% endif %}
+                            {% if field.name == 'description' %}<i class="fas fa-align-left"></i>{% endif %}
+                            {% if field.name == 'category' %}<i class="fas fa-tag"></i>{% endif %}
+                            {% if field.name == 'location' %}<i class="fas fa-map-marker-alt"></i>{% endif %}
+                            {% if field.name == 'latitude' %}<i class="fas fa-globe"></i>{% endif %}
+                            {% if field.name == 'longitude' %}<i class="fas fa-globe"></i>{% endif %}
+                            {% if field.name == 'image' %}<i class="fas fa-camera"></i>{% endif %}
+                            {{ field.label }}
+                        </label>
+                        {{ field }}
+                        {% if field.help_text %}<small class="help-text">{{ field.help_text }}</small>{% endif %}
+                        {% if field.errors %}<div class="field-error">{{ field.errors }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-paper-plane"></i> Submit Issue
+                </button>
+            </form>
+
+            {% if messages %}
+            <div class="error-message" style="margin-top: 16px;">
+                {% for message in messages %}{{ message }}{% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

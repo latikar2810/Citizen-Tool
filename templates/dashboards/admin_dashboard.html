@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="role-dashboard admin-dashboard">
+    <header class="dashboard-hero admin-hero">
+        <div class="hero-content">
+            <h1>Admin Control Center</h1>
+            <p>System oversight and management</p>
+            <span class="role-badge admin-badge">Administrator</span>
+        </div>
+    </header>
+
+    <section class="dashboard-stats-section">
+        <h2>Overview</h2>
+        <div class="stats-grid">
+            <div class="stat-card stat-total">
+                <div class="stat-icon">📋</div>
+                <div class="stat-content">
+                    <span class="stat-value">{{ stats.total }}</span>
+                    <span class="stat-label">Total Issues</span>
+                </div>
+            </div>
+            <div class="stat-card stat-pending">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-content">
+                    <span class="stat-value">{{ stats.pending }}</span>
+                    <span class="stat-label">Pending</span>
+                </div>
+            </div>
+            <div class="stat-card stat-progress">
+                <div class="stat-icon">🔄</div>
+                <div class="stat-content">
+                    <span class="stat-value">{{ stats.in_progress }}</span>
+                    <span class="stat-label">In Progress</span>
+                </div>
+            </div>
+            <div class="stat-card stat-resolved">
+                <div class="stat-icon">✅</div>
+                <div class="stat-content">
+                    <span class="stat-value">{{ stats.resolved }}</span>
+                    <span class="stat-label">Resolved</span>
+                </div>
+            </div>
+            <div class="stat-card stat-users">
+                <div class="stat-icon">👥</div>
+                <div class="stat-content">
+                    <span class="stat-value">{{ total_users }}</span>
+                    <span class="stat-label">Total Users</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="dashboard-actions-section">
+        <h2>Quick Actions</h2>
+        <div class="action-grid">
+            <a href="/admin/" target="_blank" class="action-card">
+                <span class="action-icon">⚙️</span>
+                <span class="action-title">Django Admin</span>
+                <span class="action-desc">Manage users, categories & system</span>
+            </a>
+            <a href="{% url 'issue_list' %}" class="action-card">
+                <span class="action-icon">📂</span>
+                <span class="action-title">Manage All Issues</span>
+                <span class="action-desc">View and oversee all reported issues</span>
+            </a>
+            <a href="{% url 'home' %}" class="action-card">
+                <span class="action-icon">🏠</span>
+                <span class="action-title">Public Site</span>
+                <span class="action-desc">View the public-facing homepage</span>
+            </a>
+        </div>
+    </section>
+
+    <section class="dashboard-recent-section">
+        <h2>Recent Issues</h2>
+        <div class="recent-table-wrapper">
+            <table class="recent-table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Reported By</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for issue in recent_issues %}
+                    <tr>
+                        <td><strong>{{ issue.title|truncatewords:5 }}</strong></td>
+                        <td>{{ issue.category.name }}</td>
+                        <td>
+                            <span class="status 
+                                {% if issue.status == 'Pending' %}status-pending
+                                {% elif issue.status == 'In Progress' %}status-in-progress
+                                {% elif issue.status == 'Resolved' %}status-resolved
+                                {% endif %}">{{ issue.status }}</span>
+                        </td>
+                        <td>{{ issue.reported_by.username }}</td>
+                        <td>{{ issue.created_at|date:"M d, Y" }}</td>
+                        <td>
+                            <a href="{% url 'authority_update_issue' issue.id %}" class="btn-sm">Update</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="empty-cell">No issues reported yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

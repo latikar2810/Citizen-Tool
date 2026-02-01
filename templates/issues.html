@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-icon">
+        <i class="fas {% if is_authority %}fa-tasks{% else %}fa-search{% endif %}"></i>
+    </div>
+    <h2>{% if page_title %}{{ page_title }}{% else %}Reported Issues{% endif %}</h2>
+    <p>{% if is_authority %}Manage and update civic issues{% else %}Browse civic issues reported by the community{% endif %}</p>
+</div>
+
+<div class="issues-container">
+
+{% for issue in issues %}
+    <div class="issue-card">
+        <h3>{{ issue.title }}</h3>
+
+        <p>{{ issue.description }}</p>
+
+        <p>
+            <strong>Category:</strong>
+            {{ issue.category.name }}
+        </p>
+
+        <p>
+            <strong>Status:</strong>
+                <span class="status 
+                    {% if issue.status == 'Pending' %}status-pending
+                    {% elif issue.status == 'In Progress' %}status-in-progress
+                    {% elif issue.status == 'Resolved' %}status-resolved
+                    {% endif %}">
+                    {{ issue.status }}
+                </span>
+        </p>
+        <p><strong>Location:</strong> {{ issue.location }}</p>
+        {% if issue.latitude and issue.longitude %}
+        <p>
+        <a target="_blank"
+            href="https://www.google.com/maps?q={{ issue.latitude }},{{ issue.longitude }}">
+            📍 View Location on Map
+        </a>
+        </p>
+        {% endif %}
+        <p>
+            <small>Reported on: {{ issue.created_at|date:"d M Y, H:i" }}</small>
+        </p>
+        {% if issue.image %}
+            <div class="issue-image-wrap">
+                <img src="{{ issue.image.url }}" onclick="openImage(this)" alt="Issue photo">
+            </div>
+        {% endif %}
+        
+       
+    
+    <!-- Authority: Update Issue -->
+    {% if is_authority and user.is_authenticated and not issue.user_approved %}
+        <a href="{% url 'authority_update_issue' issue.id %}" class="btn btn-update">Update Status</a>
+    {% endif %}
+
+    <!-- User: Approve Issue -->
+    {% if user.is_authenticated and issue.status == 'Resolved' and not issue.user_approved and issue.reported_by == user %}
+        <form method="POST" action="{% url 'approve_issue' issue.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-approve">
+                Approve Resolution
+            </button>
+        </form>
+    {% endif %}
+
+    {% if issue.user_approved %}
+        <p style="color: green;"><strong>✔ Approved by user</strong></p>
+    {% endif %}
+
+
+    </div>
+{% empty %}
+    <div class="empty-state">
+        <p>📋 No issues reported yet. Be the first to report one!</p>
+        <a href="{% url 'issue_create' %}" class="action-btn action-primary" style="margin-top: 20px; display: inline-flex;">Report Issue</a>
+    </div>
+{% endfor %}
+</div>
+
+{% endblock %}

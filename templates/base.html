@@ -1,0 +1,82 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Citizen Tool{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=4.1">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+<nav class="navbar">
+    <div class="nav-left">
+        <a href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'home' %}{% endif %}" class="app-title">
+            <i class="fas fa-landmark"></i> Citizen Tool
+        </a>
+        <button class="nav-toggle" id="navToggle" aria-label="Menu"><i class="fas fa-bars"></i></button>
+    </div>
+
+    <ul class="nav-right" id="navMenu">
+        <li><a href="{% url 'home' %}"><i class="fas fa-home"></i> Home</a></li>
+        {% if user.is_authenticated %}
+            {% if is_admin %}
+                <li><a href="{% url 'admin_dashboard' %}" class="nav-dashboard"><i class="fas fa-shield-alt"></i> Admin</a></li>
+                <li><a href="{% url 'issue_list' %}"><i class="fas fa-tasks"></i> Manage</a></li>
+                <li><a href="/admin/" target="_blank"><i class="fas fa-cog"></i> Django Admin</a></li>
+            {% elif is_authority %}
+                <li><a href="{% url 'authority_dashboard' %}" class="nav-dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li><a href="{% url 'issue_list' %}"><i class="fas fa-tasks"></i> Manage</a></li>
+            {% else %}
+                <li><a href="{% url 'user_dashboard' %}" class="nav-dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li><a href="{% url 'my_issues' %}"><i class="fas fa-folder-open"></i> My Issues</a></li>
+                <li><a href="{% url 'issue_create' %}"><i class="fas fa-plus-circle"></i> Report</a></li>
+                <li><a href="{% url 'all_issues' %}"><i class="fas fa-search"></i> Browse</a></li>
+            {% endif %}
+            <li><a href="{% url 'logout' %}" class="log-link"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        {% else %}
+            <li><a href="{% url 'all_issues' %}"><i class="fas fa-search"></i> Browse</a></li>
+            <li><a href="{% url 'login' %}" class="login-link"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+            <li><a href="{% url 'signup' %}" class="login-link"><i class="fas fa-user-plus"></i> Sign Up</a></li>
+        {% endif %}
+    </ul>
+</nav>
+
+    <main class="main-content">
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% block content %}
+    {% endblock %}
+    </main>
+
+    <div id="imageModal" class="image-modal" onclick="closeImage()">
+        <span class="close-btn">&times;</span>
+        <img class="modal-content" id="modalImage">
+    </div>
+
+<footer class="footer">
+    © 2026 Citizen Reporting Tool | Empowering communities through civic engagement
+</footer>
+
+<script>
+function openImage(img) {
+    const modal = document.getElementById("imageModal");
+    const modalImg = document.getElementById("modalImage");
+    modal.style.display = "flex";
+    modalImg.src = img.src;
+}
+function closeImage() {
+    document.getElementById("imageModal").style.display = "none";
+}
+document.getElementById('navToggle')?.addEventListener('click', function() {
+    document.getElementById('navMenu').classList.toggle('nav-open');
+});
+</script>
+</body>
+</html>

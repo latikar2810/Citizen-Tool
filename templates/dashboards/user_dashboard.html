@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="role-dashboard user-dashboard">
+    <header class="dashboard-hero user-hero">
+        <div class="hero-content">
+            <h1>Welcome, {{ user.username }}</h1>
+            <p>Track your reported issues and contribute to your community</p>
+            <span class="role-badge citizen-badge">Citizen</span>
+        </div>
+    </header>
+
+    <section class="dashboard-stats-section user-stats">
+        <h2>Your Issues at a Glance</h2>
+        <div class="stats-grid stats-grid-3">
+            <div class="stat-card stat-total">
+                <div class="stat-icon">📋</div>
+                <div class="stat-content">
+                    <span class="stat-value">{{ my_total }}</span>
+                    <span class="stat-label">Total Reported</span>
+                </div>
+            </div>
+            <div class="stat-card stat-pending">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-content">
+                    <span class="stat-value">{{ my_pending }}</span>
+                    <span class="stat-label">Pending</span>
+                </div>
+            </div>
+            <div class="stat-card stat-resolved">
+                <div class="stat-icon">✅</div>
+                <div class="stat-content">
+                    <span class="stat-value">{{ my_resolved }}</span>
+                    <span class="stat-label">Resolved</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="dashboard-actions-section">
+        <h2>Quick Actions</h2>
+        <div class="action-grid user-actions">
+            <a href="{% url 'issue_create' %}" class="action-card action-primary-card">
+                <span class="action-icon">➕</span>
+                <span class="action-title">Report New Issue</span>
+                <span class="action-desc">Report waste, road damage, water problems, etc.</span>
+            </a>
+            <a href="{% url 'my_issues' %}" class="action-card">
+                <span class="action-icon">📂</span>
+                <span class="action-title">My Issues</span>
+                <span class="action-desc">Track status of your reported issues</span>
+            </a>
+            <a href="{% url 'all_issues' %}" class="action-card">
+                <span class="action-icon">🔍</span>
+                <span class="action-title">Browse All Issues</span>
+                <span class="action-desc">See what others have reported in your area</span>
+            </a>
+        </div>
+    </section>
+
+    <section class="dashboard-recent-section">
+        <h2>Your Recent Issues</h2>
+        {% for issue in my_issues %}
+        <div class="issue-card">
+            <div class="issue-card-header">
+                <h3>{{ issue.title }}</h3>
+                <span class="status 
+                    {% if issue.status == 'Pending' %}status-pending
+                    {% elif issue.status == 'In Progress' %}status-in-progress
+                    {% elif issue.status == 'Resolved' %}status-resolved
+                    {% endif %}">{{ issue.status }}</span>
+            </div>
+            <p>{{ issue.description|truncatewords:20 }}</p>
+            <p class="issue-meta"><strong>Category:</strong> {{ issue.category.name }} • <strong>Location:</strong> {{ issue.location }}</p>
+            <a href="{% url 'my_issues' %}" class="btn-view">View Details</a>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+            <p>📝 You haven't reported any issues yet.</p>
+            <a href="{% url 'issue_create' %}" class="action-btn action-primary">Report Your First Issue</a>
+        </div>
+        {% endfor %}
+    </section>
+</div>
+{% endblock %}

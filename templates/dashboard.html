@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="dashboard-page">
+    <header class="dashboard-header">
+        <h1>Authority Dashboard</h1>
+        <p class="dashboard-subtitle">Overview of reported civic issues and their status</p>
+    </header>
+
+    <div class="dashboard-stats">
+        <div class="stat-card stat-total">
+            <div class="stat-icon">📋</div>
+            <div class="stat-content">
+                <span class="stat-value">{{ total }}</span>
+                <span class="stat-label">Total Issues</span>
+            </div>
+        </div>
+
+        <div class="stat-card stat-pending">
+            <div class="stat-icon">⏳</div>
+            <div class="stat-content">
+                <span class="stat-value">{{ pending }}</span>
+                <span class="stat-label">Pending</span>
+            </div>
+        </div>
+
+        <div class="stat-card stat-progress">
+            <div class="stat-icon">🔄</div>
+            <div class="stat-content">
+                <span class="stat-value">{{ in_progress }}</span>
+                <span class="stat-label">In Progress</span>
+            </div>
+        </div>
+
+        <div class="stat-card stat-resolved">
+            <div class="stat-icon">✅</div>
+            <div class="stat-content">
+                <span class="stat-value">{{ resolved }}</span>
+                <span class="stat-label">Resolved</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-actions">
+        <h2>Quick Actions</h2>
+        <div class="action-buttons">
+            <a href="{% url 'issue_list' %}" class="action-btn action-primary">
+                <span class="action-icon">📂</span>
+                View All Issues
+            </a>
+            <a href="{% url 'home' %}" class="action-btn action-secondary">
+                <span class="action-icon">🏠</span>
+                Back to Home
+            </a>
+        </div>
+    </div>
+
+    {% if total > 0 %}
+    <div class="dashboard-summary">
+        <div class="summary-card">
+            <h3>Resolution Rate</h3>
+            <div class="progress-ring" style="--progress: {% widthratio resolved total 100 %}%;">
+                <span class="progress-value">{% widthratio resolved total 100 %}%</span>
+            </div>
+            <p class="summary-text">{{ resolved }} of {{ total }} issues resolved</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

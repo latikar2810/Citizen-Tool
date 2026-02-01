@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="role-dashboard authority-dashboard">
+    <header class="dashboard-hero authority-hero">
+        <div class="hero-content">
+            <h1>Authority Dashboard</h1>
+            <p>Review and update civic issues</p>
+            <span class="role-badge authority-badge">Authority</span>
+        </div>
+    </header>
+
+    <section class="dashboard-stats-section">
+        <h2>Issue Overview</h2>
+        <div class="stats-grid">
+            <div class="stat-card stat-total">
+                <div class="stat-icon">📋</div>
+                <div class="stat-content">
+                    <span class="stat-value">{{ stats.total }}</span>
+                    <span class="stat-label">Total Issues</span>
+                </div>
+            </div>
+            <div class="stat-card stat-pending">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-content">
+                    <span class="stat-value">{{ stats.pending }}</span>
+                    <span class="stat-label">Pending Review</span>
+                </div>
+            </div>
+            <div class="stat-card stat-progress">
+                <div class="stat-icon">🔄</div>
+                <div class="stat-content">
+                    <span class="stat-value">{{ stats.in_progress }}</span>
+                    <span class="stat-label">In Progress</span>
+                </div>
+            </div>
+            <div class="stat-card stat-resolved">
+                <div class="stat-icon">✅</div>
+                <div class="stat-content">
+                    <span class="stat-value">{{ stats.resolved }}</span>
+                    <span class="stat-label">Resolved</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="dashboard-actions-section">
+        <a href="{% url 'issue_list' %}" class="action-btn action-primary action-large">
+            <span class="action-icon">📂</span>
+            Manage All Issues
+        </a>
+    </section>
+
+    <div class="authority-split">
+        <section class="pending-section">
+            <h2>⏳ Pending Issues</h2>
+            <p class="section-desc">Issues awaiting your review</p>
+            {% for issue in pending_issues %}
+            <div class="issue-mini-card">
+                <div class="issue-mini-header">
+                    <h4>{{ issue.title|truncatewords:6 }}</h4>
+                    <span class="status status-pending">{{ issue.status }}</span>
+                </div>
+                <p class="issue-mini-meta">{{ issue.category.name }} • {{ issue.location }}</p>
+                <a href="{% url 'authority_update_issue' issue.id %}" class="btn-update">Update Status</a>
+            </div>
+            {% empty %}
+            <div class="empty-mini">No pending issues.</div>
+            {% endfor %}
+        </section>
+
+        <section class="progress-section">
+            <h2>🔄 In Progress</h2>
+            <p class="section-desc">Issues currently being addressed</p>
+            {% for issue in in_progress_issues %}
+            <div class="issue-mini-card">
+                <div class="issue-mini-header">
+                    <h4>{{ issue.title|truncatewords:6 }}</h4>
+                    <span class="status status-in-progress">{{ issue.status }}</span>
+                </div>
+                <p class="issue-mini-meta">{{ issue.category.name }} • {{ issue.location }}</p>
+                <a href="{% url 'authority_update_issue' issue.id %}" class="btn-update">Update Status</a>
+            </div>
+            {% empty %}
+            <div class="empty-mini">No issues in progress.</div>
+            {% endfor %}
+        </section>
+    </div>
+</div>
+{% endblock %}

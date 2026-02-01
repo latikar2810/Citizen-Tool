@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="home-hero" id="homeHero">
+    <div class="home-overlay">
+        <h1>Citizen Reporting Tool</h1>
+        <p>
+            This platform allows citizens to report environment and development related issues
+            such as waste management, road damage, water problems, and more.
+        </p>
+        <div class="home-cta">
+            <a href="{% url 'all_issues' %}" class="btn-primary">Browse Issues</a>
+            <a href="{% url 'issue_create' %}" class="btn-secondary">Report an Issue</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const images = [
+        "{% static 'media/image4.jpg' %}",
+        "{% static 'media/image5.jpg' %}",
+        "{% static 'media/image6.jpg' %}",
+        "{% static 'media/image7.jpg' %}",
+    ];
+    images.forEach((img) => {
+        const image = new Image();
+        image.src = img;
+    });
+
+    let index = 0;
+    const hero = document.getElementById("homeHero");
+
+    setInterval(() => {
+        index = (index + 1) % images.length;
+        hero.style.backgroundImage = `url(${images[index]})`;
+    }, 5000);
+</script>
+
+{% endblock %}

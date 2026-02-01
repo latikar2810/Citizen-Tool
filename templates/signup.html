@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-center">
+    <div class="form-container form-elevated">
+        <h2>Create Account</h2>
+        <p class="form-intro">Join the community and report civic issues</p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <!-- USERNAME -->
+            <label>Username</label>
+            {{ form.username }}
+            {% for error in form.username.errors %}
+                <div class="error-message">{{ error }}</div>
+            {% endfor %}
+
+            <!-- PASSWORD -->
+            <label>Password</label>
+            {{ form.password1 }}
+            <small class="help-text">
+                Password must be at least 8 characters, include numbers and symbols.
+            </small>
+            {% for error in form.password1.errors %}
+                <div class="error-message">{{ error }}</div>
+            {% endfor %}
+
+            <!-- CONFIRM PASSWORD -->
+            <label>Confirm Password</label>
+            {{ form.password2 }}
+            {% for error in form.password2.errors %}
+                <div class="error-message">{{ error }}</div>
+            {% endfor %}
+
+            <button type="submit">Sign Up</button>
+        </form>
+
+        <!-- NON-FIELD ERRORS -->
+        {% if form.non_field_errors %}
+            <div class="error-message">
+                {% for error in form.non_field_errors %}
+                    {{ error }}
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <p class="auth-link">
+            Already have an account?
+            <a href="{% url 'login' %}">Login</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
