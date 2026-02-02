@@ -52,9 +52,18 @@
         
        
     
-    <!-- Authority: Update Issue -->
+    <!-- Authority: Update Issue & send to Volunteer (authority sends, volunteer verifies) -->
     {% if is_authority and user.is_authenticated and not issue.user_approved %}
-        <a href="{% url 'authority_update_issue' issue.id %}" class="btn btn-update">Update Status</a>
+        <div class="issue-actions">
+            <a href="{% url 'authority_update_issue' issue.id %}" class="btn btn-update">Update Status</a>
+            {% if issue.status == 'Pending' and not issue.send_to_volunteer %}
+                <a href="{% url 'send_to_volunteer' issue.id %}" class="btn btn-secondary">
+                    Send to Volunteer
+                </a>
+            {% elif issue.status == 'Pending' and issue.send_to_volunteer and not issue.is_verified %}
+                <span class="info-text">Waiting for volunteer verification...</span>
+            {% endif %}
+        </div>
     {% endif %}
 
     <!-- User: Approve Issue -->
@@ -69,6 +78,16 @@
 
     {% if issue.user_approved %}
         <p style="color: green;"><strong>✔ Approved by user</strong></p>
+    {% endif %}
+
+    {% if issue.is_verified %}
+        <p style="color: #1a7f37;">
+            <strong>✔ Verified on-site by volunteer</strong>
+            {% if issue.volunteer_name %} {{ issue.volunteer_name }}{% endif %}
+            {% if issue.volunteer_authority %} ({{ issue.volunteer_authority }}){% endif %}
+            {% if issue.volunteer_phone %} • Phone: {{ issue.volunteer_phone }}{% endif %}
+            {% if issue.verified_at %} • {{ issue.verified_at|date:"d M Y, H:i" }}{% endif %}
+        </p>
     {% endif %}
 
 

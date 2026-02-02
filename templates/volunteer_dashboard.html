@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-header">
+    <div class="page-header-icon">
+        <i class="fas fa-people-carry"></i>
+    </div>
+    <h2>Volunteer Verification</h2>
+    <p>Pending issues that need a volunteer to visit the site and verify they are valid.</p>
+</div>
+
+<div class="issues-container">
+    {% for issue in issues %}
+        <div class="issue-card">
+            <h3>{{ issue.title }}</h3>
+
+            <p>{{ issue.description }}</p>
+
+            <p>
+                <strong>Category:</strong>
+                {{ issue.category.name }}
+            </p>
+
+            <p><strong>Location:</strong> {{ issue.location }}</p>
+
+            {% if issue.latitude and issue.longitude %}
+                <p>
+                    <a target="_blank"
+                       href="https://www.google.com/maps?q={{ issue.latitude }},{{ issue.longitude }}">
+                        📍 View Location on Map
+                    </a>
+                </p>
+            {% endif %}
+
+            {% if issue.image %}
+                <div class="issue-image-wrap">
+                    <img src="{{ issue.image.url }}" onclick="openImage(this)" alt="Issue photo">
+                </div>
+            {% endif %}
+
+            <p>
+                <small>Reported on: {{ issue.created_at|date:"d M Y, H:i" }}</small>
+            </p>
+
+            <div class="issue-actions">
+                <a href="{% url 'volunteer' issue.id %}" class="btn btn-secondary">
+                    Go to Volunteer Verification
+                </a>
+            </div>
+        </div>
+    {% empty %}
+        <div class="empty-state">
+            <p>✅ There are no pending issues waiting for volunteer verification.</p>
+        </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

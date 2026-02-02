@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-center">
+    <div class="form-container form-elevated">
+        <h2>Volunteer Login</h2>
+        <p style="color: #555; font-size: 14px; margin-bottom: 10px;">
+            Login as a verified volunteer to go to issue locations and confirm that issues are valid.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Login</button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+

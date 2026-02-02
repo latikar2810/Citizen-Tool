@@ -20,11 +20,32 @@
 
     <ul class="nav-right" id="navMenu">
         <li><a href="{% url 'home' %}"><i class="fas fa-home"></i> Home</a></li>
-        {% if user.is_authenticated %}
+
+        {# Volunteer session: show Development / Environment filters and Logout in navbar #}
+        {% if is_volunteer %}
+            <li>
+                <a href="{% url 'volunteer_dashboard' %}?type=Development">
+                    <i class="fas fa-industry"></i> Development
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'volunteer_dashboard' %}?type=Environment">
+                    <i class="fas fa-leaf"></i> Environment
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'volunteer_logout' %}" class="log-link">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </li>
+
+        {% elif user.is_authenticated %}
             {% if is_admin %}
                 <li><a href="{% url 'admin_dashboard' %}" class="nav-dashboard"><i class="fas fa-shield-alt"></i> Admin</a></li>
                 <li><a href="{% url 'issue_list' %}"><i class="fas fa-tasks"></i> Manage</a></li>
                 <li><a href="/admin/" target="_blank"><i class="fas fa-cog"></i> Django Admin</a></li>
+                {# Admin-only: link to volunteer section showing all volunteer details #}
+                <li><a href="{% url 'admin_dashboard' %}#volunteer-section"><i class="fas fa-people-carry"></i> Volunteer</a></li>
             {% elif is_authority %}
                 <li><a href="{% url 'authority_dashboard' %}" class="nav-dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
                 <li><a href="{% url 'issue_list' %}"><i class="fas fa-tasks"></i> Manage</a></li>
@@ -32,11 +53,10 @@
                 <li><a href="{% url 'user_dashboard' %}" class="nav-dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
                 <li><a href="{% url 'my_issues' %}"><i class="fas fa-folder-open"></i> My Issues</a></li>
                 <li><a href="{% url 'issue_create' %}"><i class="fas fa-plus-circle"></i> Report</a></li>
-                <li><a href="{% url 'all_issues' %}"><i class="fas fa-search"></i> Browse</a></li>
             {% endif %}
             <li><a href="{% url 'logout' %}" class="log-link"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+
         {% else %}
-            <li><a href="{% url 'all_issues' %}"><i class="fas fa-search"></i> Browse</a></li>
             <li><a href="{% url 'login' %}" class="login-link"><i class="fas fa-sign-in-alt"></i> Login</a></li>
             <li><a href="{% url 'signup' %}" class="login-link"><i class="fas fa-user-plus"></i> Sign Up</a></li>
         {% endif %}

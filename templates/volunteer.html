@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-header">
+    <div class="page-header-icon">
+        <i class="fas fa-people-carry"></i>
+    </div>
+    <h2>Volunteer Verification</h2>
+    <p>Review the issue details, then confirm on-site verification.</p>
+</div>
+
+<div class="page-center">
+    <div class="form-container form-elevated">
+        <h3>{{ issue.title }}</h3>
+        <p><strong>Location:</strong> {{ issue.location }}</p>
+        <p><strong>Current status:</strong> {{ issue.status }}</p>
+
+        {% if issue.image %}
+            <div class="issue-image-wrap" style="margin: 15px 0;">
+                <img src="{{ issue.image.url }}" onclick="openImage(this)" alt="Issue photo" style="max-width: 100%; border-radius: 8px;">
+            </div>
+        {% endif %}
+
+        {% if issue.is_verified %}
+            <p style="color: green; margin-top: 10px;">
+                ✔ Already verified by {{ issue.volunteer_name }}
+                {% if issue.volunteer_authority %}
+                    ({{ issue.volunteer_authority }})
+                {% endif %}
+                {% if issue.verified_at %}
+                    on {{ issue.verified_at|date:"d M Y, H:i" }}
+                {% endif %}
+            </p>
+        {% else %}
+            <form method="POST">
+                {% csrf_token %}
+                
+                {% if form.errors %}
+                    <div style="background-color: #fee; border: 2px solid #fcc; border-radius: 8px; padding: 12px; margin-bottom: 20px;">
+                        <p style="color: #c33; font-weight: 600; margin: 0 0 8px 0;">
+                            <i class="fas fa-exclamation-circle"></i> Please correct the errors below:
+                        </p>
+                        <ul style="margin: 0; padding-left: 20px; color: #c33;">
+                            {% for field in form %}
+                                {% for error in field.errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            {% endfor %}
+                            {% for error in form.non_field_errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+                
+                <div style="margin-bottom: 15px;">
+                    <label for="{{ form.name.id_for_label }}" style="display: block; margin-bottom: 5px; font-weight: 500;">
+                        {{ form.name.label }}
+                    </label>
+                    {{ form.name }}
+                    {% if form.name.errors %}
+                        <div style="color: #c33; font-size: 14px; margin-top: 5px;">
+                            <i class="fas fa-exclamation-triangle"></i> {{ form.name.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div style="margin-bottom: 15px;">
+                    <label for="{{ form.phone.id_for_label }}" style="display: block; margin-bottom: 5px; font-weight: 500;">
+                        {{ form.phone.label }}
+                    </label>
+                    {{ form.phone }}
+                    {% if form.phone.errors %}
+                        <div style="background-color: #fee; border-left: 4px solid #c33; padding: 10px; margin-top: 8px; border-radius: 4px;">
+                            <p style="color: #c33; margin: 0; font-weight: 500;">
+                                <i class="fas fa-exclamation-circle"></i> {{ form.phone.errors.0 }}
+                            </p>
+                        </div>
+                    {% endif %}
+                    <small style="color: #666; font-size: 13px; display: block; margin-top: 5px;">
+                        Enter exactly 10 digits (e.g., 9876543210)
+                    </small>
+                </div>
+                
+                <p style="margin: 10px 0;">
+                    When you submit, this issue will be marked as
+                    <strong>verified</strong>. Only authority/admin can change its status.
+                </p>
+                <button type="submit">Mark as Verified and Start Work</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

@@ -62,8 +62,23 @@
                     <h4>{{ issue.title|truncatewords:6 }}</h4>
                     <span class="status status-pending">{{ issue.status }}</span>
                 </div>
-                <p class="issue-mini-meta">{{ issue.category.name }} • {{ issue.location }}</p>
-                <a href="{% url 'authority_update_issue' issue.id %}" class="btn-update">Update Status</a>
+                <p class="issue-mini-meta">
+                    {{ issue.category.name }} • {{ issue.location }}
+                    {% if issue.send_to_volunteer and not issue.is_verified %}
+                        • Sent to volunteer
+                    {% elif issue.is_verified %}
+                        • Verified by {{ issue.volunteer_name }}
+                        {% if issue.volunteer_authority %}
+                            ({{ issue.volunteer_authority }})
+                        {% endif %}
+                        {% if issue.volunteer_phone %}
+                            • Phone: {{ issue.volunteer_phone }}
+                        {% endif %}
+                    {% endif %}
+                </p>
+                <div class="mini-actions">
+                    <a href="{% url 'authority_update_issue' issue.id %}" class="btn-update">Update Status</a>
+                </div>
             </div>
             {% empty %}
             <div class="empty-mini">No pending issues.</div>
@@ -79,7 +94,18 @@
                     <h4>{{ issue.title|truncatewords:6 }}</h4>
                     <span class="status status-in-progress">{{ issue.status }}</span>
                 </div>
-                <p class="issue-mini-meta">{{ issue.category.name }} • {{ issue.location }}</p>
+                <p class="issue-mini-meta">
+                    {{ issue.category.name }} • {{ issue.location }}
+                    {% if issue.is_verified %}
+                        • Verified by {{ issue.volunteer_name }}
+                        {% if issue.volunteer_authority %}
+                            ({{ issue.volunteer_authority }})
+                        {% endif %}
+                        {% if issue.volunteer_phone %}
+                            • Phone: {{ issue.volunteer_phone }}
+                        {% endif %}
+                    {% endif %}
+                </p>
                 <a href="{% url 'authority_update_issue' issue.id %}" class="btn-update">Update Status</a>
             </div>
             {% empty %}

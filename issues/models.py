@@ -50,6 +50,50 @@ class Issue(models.Model):
     user_approved = models.BooleanField(
         default=False
     )
+    # Volunteer / authority on-site verification before work starts
+    is_verified = models.BooleanField(
+        default=False,
+        help_text="Set to True when an authority volunteer has verified the issue on-site."
+    )
+    verified_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='verified_issues',
+        help_text="Authority user who verified this issue on-site."
+    )
+    verified_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="Date and time when the issue was verified on-site."
+    )
+    # Extra volunteer information (name and which authority they belong to)
+    volunteer_name = models.CharField(
+        max_length=100,
+        blank=True,
+        help_text="Name of the volunteer who verified this issue."
+    )
+    VOLUNTEER_AUTHORITY_CHOICES = [
+        ('Development', 'Development'),
+        ('Environment', 'Environment'),
+    ]
+    volunteer_authority = models.CharField(
+        max_length=50,
+        choices=VOLUNTEER_AUTHORITY_CHOICES,
+        blank=True,
+        help_text="Which authority this volunteer belongs to."
+    )
+    volunteer_phone = models.CharField(
+        max_length=20,
+        blank=True,
+        help_text="Phone number of the volunteer who verified this issue."
+    )
+    # Whether authority has sent this issue to volunteers for on-site verification
+    send_to_volunteer = models.BooleanField(
+        default=False,
+        help_text="Marked by authority/admin to request volunteer verification."
+    )
     created_at= models.DateTimeField(auto_now_add=True)
     
     reported_by=models.ForeignKey(User, on_delete=models.CASCADE, related_name='reported_issues')

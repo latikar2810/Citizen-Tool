@@ -43,11 +43,17 @@ def admin_dashboard(request):
     recent_issues = Issue.objects.select_related('category', 'reported_by').order_by('-created_at')[:8]
     total_users = User.objects.count()
 
+    # All issues that have been verified by a volunteer (with volunteer details)
+    verified_issues = Issue.objects.filter(
+        is_verified=True
+    ).select_related('category', 'reported_by').order_by('-verified_at')
+
     return render(request, 'dashboards/admin_dashboard.html', {
         'stats': stats,
         'recent_issues': recent_issues,
         'total_users': total_users,
         'user_role': 'admin',
+        'verified_issues': verified_issues,
     })
 
 
