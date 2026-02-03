@@ -1,35 +1,39 @@
 {% extends 'base.html' %}
 {% block content %}
 
-<div class="page-header">
-    <div class="page-header-icon">
-        <i class="fas fa-people-carry"></i>
+<div class="volunteer-dashboard-wrap">
+    <div class="volunteer-hero">
+        <div class="volunteer-hero-icon">
+            <i class="fas fa-hands-helping"></i>
+        </div>
+        <h1>Volunteer Verification</h1>
+        <p>Pending issues that need on-site verification. Visit the location, confirm the issue, and mark it verified so work can begin.</p>
     </div>
-    <h2>Volunteer Verification</h2>
-    <p>Pending issues that need a volunteer to visit the site and verify they are valid.</p>
-</div>
 
-<div class="issues-container">
+    <div class="volunteer-tabs">
+        <a href="{% url 'volunteer_dashboard' %}?type=Development" class="volunteer-tab {% if current_authority_type == 'Development' %}active{% endif %}">
+            <i class="fas fa-industry"></i> Development
+        </a>
+        <a href="{% url 'volunteer_dashboard' %}?type=Environment" class="volunteer-tab {% if current_authority_type == 'Environment' %}active{% endif %}">
+            <i class="fas fa-leaf"></i> Environment
+        </a>
+    </div>
+
     {% for issue in issues %}
-        <div class="issue-card">
+        <div class="volunteer-issue-card">
             <h3>{{ issue.title }}</h3>
-
-            <p>{{ issue.description }}</p>
-
-            <p>
-                <strong>Category:</strong>
-                {{ issue.category.name }}
-            </p>
-
-            <p><strong>Location:</strong> {{ issue.location }}</p>
+            <div class="card-meta">
+                <span><i class="fas fa-tag"></i> {{ issue.category.name }}</span>
+                <span><i class="fas fa-map-marker-alt"></i> {{ issue.location }}</span>
+            </div>
+            <p class="card-desc">{{ issue.description }}</p>
 
             {% if issue.latitude and issue.longitude %}
-                <p>
-                    <a target="_blank"
-                       href="https://www.google.com/maps?q={{ issue.latitude }},{{ issue.longitude }}">
-                        📍 View Location on Map
-                    </a>
-                </p>
+                <a target="_blank" rel="noopener noreferrer"
+                   href="https://www.google.com/maps?q={{ issue.latitude }},{{ issue.longitude }}"
+                   class="map-link">
+                    <i class="fas fa-external-link-alt"></i> View on Map
+                </a>
             {% endif %}
 
             {% if issue.image %}
@@ -38,19 +42,20 @@
                 </div>
             {% endif %}
 
-            <p>
-                <small>Reported on: {{ issue.created_at|date:"d M Y, H:i" }}</small>
-            </p>
-
-            <div class="issue-actions">
-                <a href="{% url 'volunteer' issue.id %}" class="btn btn-secondary">
-                    Go to Volunteer Verification
+            <div class="card-footer">
+                <span class="card-date"><i class="fas fa-clock"></i> Reported {{ issue.created_at|date:"d M Y, H:i" }}</span>
+                <a href="{% url 'volunteer' issue.id %}" class="btn-verify">
+                    <i class="fas fa-check-circle"></i> Verify on-site
                 </a>
             </div>
         </div>
     {% empty %}
-        <div class="empty-state">
-            <p>✅ There are no pending issues waiting for volunteer verification.</p>
+        <div class="volunteer-empty">
+            <div class="empty-icon">
+                <i class="fas fa-check-double"></i>
+            </div>
+            <h3>All caught up</h3>
+            <p>There are no pending issues waiting for volunteer verification in this category.</p>
         </div>
     {% endfor %}
 </div>
